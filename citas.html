@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agendar Cita | SIMAIN</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Librería del Calendario (Flatpickr) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/airbnb.css">
+
+    <!-- CSS general y de citas -->
+    <link rel="stylesheet" href="index.css?v=6">
+    <link rel="stylesheet" href="citas.css?v=3">
+
+    <style>
+        .flatpickr-calendar {
+            z-index: 9999 !important;
+            border-radius: 14px !important;
+            box-shadow: 0 12px 30px rgba(30, 27, 46, 0.14) !important;
+            border: 1px solid #e6dcf5 !important;
+        }
+        .flatpickr-day.selected,
+        .flatpickr-day.startRange,
+        .flatpickr-day.endRange,
+        .flatpickr-day.selected:hover {
+            background: #7b4bb7 !important;
+            border-color: #7b4bb7 !important;
+        }
+
+        .availability-box {
+            margin-top: 12px;
+            padding: 14px;
+            border-radius: 12px;
+            background: #f8f5fc;
+            border: 1px solid #dfd1f2;
+            font-size: 0.9rem;
+            color: #2d2638;
+        }
+        .availability-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .availability-header {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-cambiar-fecha {
+            background: #ffffff;
+            border: 1px solid #cbb6e9;
+            color: #552f87;
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .btn-cambiar-fecha:hover {
+            background: #ede4fa;
+        }
+        .slots-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 6px;
+        }
+        .slot-chip {
+            padding: 6px 11px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .slot-free {
+            background: #ffffff;
+            border-color: #c8b2e8;
+            color: #3b235a;
+        }
+        .slot-free:hover {
+            background: #ede4fa;
+            border-color: #7b4bb7;
+        }
+        .slot-selected {
+            background: #7b4bb7 !important;
+            color: #ffffff !important;
+            border-color: #7b4bb7 !important;
+            font-weight: 600;
+        }
+        .slot-busy {
+            background: #f3e8e8;
+            border-color: #e2bcbc;
+            color: #9b3b3b;
+            text-decoration: line-through;
+            cursor: not-allowed;
+        }
+        .slot-note {
+            font-size: 0.8rem;
+            color: #675e78;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header-container">
+        <div class="external-logo">
+            <a href="index.html"><img src="logo 2.png" alt="Logo SIMAIN"></a>
+        </div>
+        <nav class="navbar">
+            <div class="menu-toggle" id="mobile-menu">
+                <i class="fa-solid fa-bars"></i>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html#quienes-somos">¿Quiénes Somos?</a></li>
+                <li class="dropdown">
+                    <a href="javascript:void(0);" class="dropdown-toggle-btn">Servicios <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="Compresores.html">Compresores</a></li>
+                        <li><a href="servicios-chillers.html">Chillers</a></li>
+                        <li class="dropdown-submenu">
+                            <a href="servicios-hvac.html" class="submenu-toggle-btn">HVAC <i class="fa-solid fa-chevron-right" style="font-size: 0.7rem;"></i></a>
+                            <ul class="submenu">
+                                <li><a href="servicios-hvac.html#sistemas-hvac">Sistemas HVAC</a></li>
+                                <li><a href="servicios-hvac.html#poliza-mtto">Póliza de Mtto</a></li>
+                                <li><a href="servicios-hvac.html#calculos-ventilacion">Cálculos de Ventilación</a></li>
+                                <li><a href="servicios-hvac.html#torres-enfriamiento">Torres de Enfriamiento</a></li>
+                            </ul>
+                        </li>
+                        <li><a href="servicios-secadores.html">Secadores</a></li>
+                        <li><a href="servicios-generadores.html">Generadores de Vapor</a></li>
+                        <li><a href="servicios-agua.html">Tratamiento de Agua</a></li>
+                        <li><a href="servicios-paileria.html">Pailería</a></li>
+                        <li><a href="servicios-obra.html">Obra Civil Ligera</a></li>
+                        <li class="dropdown-submenu">
+                            <a href="servicios-modulos.html" class="submenu-toggle-btn">Módulos Electrónicos <i class="fa-solid fa-chevron-right" style="font-size: 0.7rem;"></i></a>
+                            <ul class="submenu">
+                                <li><a href="servicios-modulos.html#reparacion">Reparación</a></li>
+                                <li><a href="servicios-modulos.html#diagnostico">Diagnóstico</a></li>
+                            </ul>
+                        </li>
+                        <li><a href="servicios-variadores.html">Variadores de Frecuencia</a></li>
+                        <li><a href="servicios-intercambiadores.html">Limpieza de Intercambiadores</a></li>
+                        <li><a href="servicios-calibracion.html">Calibración</a></li>
+                    </ul>
+                </li>
+                <li><a href="index.html#proyectos">Proyectos</a></li>
+                <li class="dropdown">
+                    <a href="javascript:void(0);" class="dropdown-toggle-btn">Refacciones <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i></a>
+                    <ul class="dropdown-menu">
+                        <li class="dropdown-submenu">
+                            <a href="refacciones-compresores.html" class="submenu-toggle-btn">Compresores <i class="fa-solid fa-chevron-right" style="font-size: 0.7rem;"></i></a>
+                            <ul class="submenu">
+                                <li><a href="refacciones-compresores.html#kits">Kits</a></li>
+                                <li><a href="refacciones-compresores.html#filtros">Filtros de Aire</a></li>
+                                <li><a href="refacciones-compresores.html#aceite">Aceite</a></li>
+                                <li><a href="refacciones-compresores.html#enfriadores">Enfriadores</a></li>
+                                <li><a href="refacciones-compresores.html#ver-mas">Ver Más</a></li>
+                            </ul>
+                        </li>
+                        <li><a href="refacciones-secadores.html">Secadores</a></li>
+                        <li><a href="refacciones-tarjetas.html">Tarjetas Electrónicas</a></li>
+                        <li><a href="refacciones-vapor.html">Sistemas de Vapor</a></li>
+                        <li><a href="refacciones-hvac.html">HVAC</a></li>
+                    </ul>
+                </li>
+                <li><a href="index.html#clientes">Nuestros Clientes</a></li>
+            </ul>
+            <div class="social-media">
+                <a href="https://www.facebook.com/share/1RAPCsSrSa/" target="_blank" class="icon-fb"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="https://www.instagram.com/simain_servicios_" target="_blank" class="icon-ig"><i class="fa-brands fa-instagram"></i></a>
+                <a href="https://www.tiktok.com/@TUUSUARIO" target="_blank" class="icon-tt"><i class="fa-brands fa-tiktok"></i></a>
+                <a href="https://wa.me/523332586907" target="_blank" class="icon-wa"><i class="fa-brands fa-whatsapp"></i></a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="content-wrapper">
+        <section class="booking-section">
+            <div class="booking-island">
+                <span class="badge">Atención Personalizada</span>
+                <h2>Agenda tu Servicio</h2>
+                <p>Déjanos tus datos, cuéntanos qué necesitas y elige cómo prefieres que te atendamos.</p>
+                
+                <form id="formularioCita" class="booking-form">
+                    
+                    <div class="form-group">
+                        <label for="nombreCliente">Nombre Completo *</label>
+                        <input type="text" id="nombreCliente" name="nombreCliente" required placeholder="Ej. Juan Pérez">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="empresa">Empresa</label>
+                        <input type="text" id="empresa" name="empresa" placeholder="Ej. Industrias XYZ (Opcional)">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="correo">Correo Electrónico *</label>
+                        <input type="email" id="correo" name="correo" required placeholder="ejemplo@correo.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="telefono">Teléfono / WhatsApp *</label>
+                        <input type="tel" id="telefono" name="telefono" required placeholder="Ej. 33 1234 5678">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="servicio">Servicio Principal *</label>
+                        <select id="servicio" name="servicio" required>
+                            <option value="" disabled selected>Selecciona un servicio...</option>
+                            <option value="Compresores">Compresores</option>
+                            <option value="Chillers">Chillers</option>
+                            <option value="Sistemas HVAC">Sistemas HVAC</option>
+                            <option value="Módulos Electrónicos">Módulos Electrónicos</option>
+                            <option value="Otro">Otro servicio / Refacciones</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="descripcion">Breve descripción de lo que necesitas *</label>
+                        <textarea id="descripcion" name="descripcion" rows="3" required placeholder="Ej. Necesitamos cotizar el mantenimiento preventivo para dos chillers..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Modalidad de la Cita *</label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="modalidad" value="Virtual" required>
+                                <span><i class="fa-solid fa-video"></i> Asesoría Virtual</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="modalidad" value="Presencial" required>
+                                <span><i class="fa-solid fa-building"></i> Visita Técnica</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- PASO 1: DÍA + PASO 2: HORARIOS LIBRES AL 100% A LA VISTA -->
+                    <div class="form-group">
+                        <label for="datosCita">1. Elige el Día y 2. Selecciona una Hora Libre *</label>
+                        <input type="text" id="datosCita" name="datosCita" required placeholder="Haz clic aquí para elegir el día...">
+
+                        <div id="panelDisponibilidad" class="availability-box" style="display: none;">
+                            <div class="availability-top">
+                                <div class="availability-header" id="tituloDisponibilidad">
+                                    <i class="fa-regular fa-clock"></i> Disponibilidad del día
+                                </div>
+                                <button type="button" id="btnCambiarFecha" class="btn-cambiar-fecha">
+                                    <i class="fa-regular fa-calendar"></i> Cambiar día
+                                </button>
+                            </div>
+                            <div id="gridHorarios" class="slots-grid"></div>
+                            <div class="slot-note" id="textoAyudaHorarios">Toca un horario libre para apartarlo. Los tachados ya están ocupados.</div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn" id="btnEnviar">
+                        Agendar Cita <i class="fa-solid fa-calendar-check"></i>
+                    </button>
+
+                    <div id="mensajeAlerta" class="alert-message"></div>
+
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer id="clientes" class="footer-container">
+        <div class="footer-island">
+            <div class="footer-bottom" style="margin-top: 20px;">
+                <p>&copy; 2026 SIMAIN - Servicios Integrales en Mantenimiento e Ingeniería</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts de Flatpickr -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/es.js"></script>
+
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbwtZjpKH8bh1RHkQBzgX6PeefamsPBjN5xB9CO9GSdxkAqHSi6bgV8bS6OOymmiegEojA/exec";
+
+        const panelDisponibilidad = document.getElementById('panelDisponibilidad');
+        const tituloDisponibilidad = document.getElementById('tituloDisponibilidad');
+        const gridHorarios = document.getElementById('gridHorarios');
+        const btnCambiarFecha = document.getElementById('btnCambiarFecha');
+
+        let bloquesOcupadosActuales = [];
+        let ultimaFechaConsultada = "";
+        let fp = null;
+
+        const HORAS_BASE = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+
+        function formatearHoraEtiqueta(hora24) {
+            const periodo = hora24 >= 12 ? "PM" : "AM";
+            const hora12 = hora24 % 12 === 0 ? 12 : hora24 % 12;
+            return `${hora12}:00 ${periodo}`;
+        }
+
+        function estaOcupadoSlot(fechaStr, hora24, busyList) {
+            const inicioSlot = new Date(`${fechaStr}T${String(hora24).padStart(2, '0')}:00:00`);
+            const finSlot = new Date(inicioSlot.getTime() + 60 * 60 * 1000);
+
+            return busyList.some(bloque => {
+                const inicioBusy = new Date(bloque.start);
+                const finBusy = new Date(bloque.end);
+                return inicioSlot < finBusy && finSlot > inicioBusy;
+            });
+        }
+
+        function renderizarHorarios(fechaStr, horaSeleccionadaNum = null) {
+            gridHorarios.innerHTML = "";
+            HORAS_BASE.forEach(hora => {
+                const ocupado = estaOcupadoSlot(fechaStr, hora, bloquesOcupadosActuales);
+                const chip = document.createElement("button");
+                chip.type = "button";
+                chip.textContent = formatearHoraEtiqueta(hora);
+
+                const estaElegido = !ocupado && horaSeleccionadaNum === hora;
+                chip.className = `slot-chip ${ocupado ? "slot-busy" : (estaElegido ? "slot-free slot-selected" : "slot-free")}`;
+                chip.disabled = ocupado;
+
+                if (!ocupado) {
+                    chip.addEventListener("click", () => {
+                        const valorFechaHora = `${fechaStr}T${String(hora).padStart(2, '0')}:00`;
+                        fp.setDate(valorFechaHora, false);
+                        renderizarHorarios(fechaStr, hora);
+                    });
+                }
+
+                gridHorarios.appendChild(chip);
+            });
+        }
+
+        async function consultarDisponibilidad(fechaStr) {
+            if (!fechaStr) return;
+
+            panelDisponibilidad.style.display = "block";
+            tituloDisponibilidad.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Consultando horarios para ${fechaStr}...`;
+            gridHorarios.innerHTML = "";
+
+            try {
+                const res = await fetch(`${API_URL}?fecha=${encodeURIComponent(fechaStr)}`);
+                const data = await res.json();
+
+                if (!data.ok) {
+                    throw new Error(data.error || "No se pudo consultar disponibilidad.");
+                }
+
+                bloquesOcupadosActuales = data.busy || [];
+                ultimaFechaConsultada = fechaStr;
+                tituloDisponibilidad.innerHTML = `<i class="fa-regular fa-calendar-check"></i> Horarios del ${fechaStr}`;
+                renderizarHorarios(fechaStr, null);
+            } catch (err) {
+                bloquesOcupadosActuales = [];
+                tituloDisponibilidad.innerHTML = `<i class="fa-regular fa-clock"></i> Horarios del ${fechaStr}`;
+                gridHorarios.innerHTML = `<span class="slot-note">No se pudieron cargar los bloques en vivo (${err.message}). El servidor validará al enviar.</span>`;
+            }
+        }
+
+        // 1. INICIALIZAR FLATPICKR (solo día; la hora se elige al 100% en los botones libres)
+        fp = flatpickr("#datosCita", {
+            enableTime: false,
+            dateFormat: "Y-m-d\\TH:i",
+            altInput: true,
+            altFormat: "l j \\de F, Y - h:i K",
+            minDate: "today",
+            locale: "es",
+            disableMobile: true,
+            onChange: function(selectedDates, dateStr) {
+                if (dateStr) {
+                    const soloFecha = dateStr.split("T")[0];
+                    // Cierra el calendario al instante para que los horarios queden libres de estorbos
+                    this.close();
+                    consultarDisponibilidad(soloFecha);
+                }
+            }
+        });
+
+        btnCambiarFecha.addEventListener("click", function() {
+            fp.open();
+        });
+
+        // 2. EFECTOS VISUALES DEL MENÚ
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 20) {
+                navbar.style.background = 'rgba(220, 191, 246, 0.95)';
+            } else {
+                navbar.style.background = '#dcbff6';
+            }
+        });
+
+        // 3. ENVÍO DE DATOS
+        const formulario = document.getElementById('formularioCita');
+        const btnEnviar = document.getElementById('btnEnviar');
+        const mensajeAlerta = document.getElementById('mensajeAlerta');
+
+        formulario.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const rawCita = document.getElementById('datosCita').value;
+            if (!rawCita || !rawCita.includes("T") || rawCita.endsWith("T00:00")) {
+                mensajeAlerta.className = 'alert-message alert-error';
+                mensajeAlerta.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Selecciona un día y luego toca uno de los horarios libres.';
+                return;
+            }
+
+            if (bloquesOcupadosActuales.length > 0) {
+                const [fStr, hStr] = rawCita.split("T");
+                const horaNum = parseInt(hStr.split(":")[0], 10);
+                if (estaOcupadoSlot(fStr, horaNum, bloquesOcupadosActuales)) {
+                    mensajeAlerta.className = 'alert-message alert-error';
+                    mensajeAlerta.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Ese horario ya está ocupado. Elige otro horario libre.';
+                    return;
+                }
+            }
+
+            const textoOriginal = btnEnviar.innerHTML;
+            btnEnviar.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Agendando...';
+            btnEnviar.disabled = true;
+
+            const modalidadSeleccionada = document.querySelector('input[name="modalidad"]:checked').value;
+
+            const datos = {
+                nombreCliente: document.getElementById('nombreCliente').value,
+                empresa: document.getElementById('empresa').value || "No especificó",
+                correo: document.getElementById('correo').value,
+                telefono: document.getElementById('telefono').value,
+                servicio: document.getElementById('servicio').value,
+                datosCita: rawCita,
+                modalidad: modalidadSeleccionada,
+                descripcion: document.getElementById('descripcion').value
+            };
+
+            try {
+                await fetch(API_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(datos)
+                });
+
+                mensajeAlerta.className = 'alert-message alert-success';
+                mensajeAlerta.innerHTML = '<i class="fa-solid fa-check-circle"></i> ¡Tu cita se agendó correctamente! Nos pondremos en contacto contigo.';
+                formulario.reset();
+                fp.clear();
+                ultimaFechaConsultada = "";
+                panelDisponibilidad.style.display = "none";
+
+            } catch (error) {
+                mensajeAlerta.className = 'alert-message alert-error';
+                mensajeAlerta.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Hubo un error al enviar tu solicitud.';
+            }
+
+            btnEnviar.innerHTML = textoOriginal;
+            btnEnviar.disabled = false;
+        });
+    </script>
+</body>
+</html>
